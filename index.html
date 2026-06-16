@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rock Paper Scissors — Ultimate Duel</title>
+  <meta name="description" content="A beautifully crafted Rock Paper Scissors game. Play against the computer or challenge a friend in local 2-player mode." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Animated background particles -->
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- Theme toggle -->
+  <button id="themeToggle" class="theme-toggle" aria-label="Toggle theme">
+    <span class="theme-icon sun">☀️</span>
+    <span class="theme-icon moon">🌙</span>
+  </button>
+
+  <!-- Sound toggle -->
+  <button id="soundToggle" class="sound-toggle" aria-label="Toggle sound">
+    <span class="sound-on">🔊</span>
+    <span class="sound-off">🔇</span>
+  </button>
+
+  <!-- Main app container -->
+  <div id="app" class="app">
+
+    <!-- ===== MENU SCREEN ===== -->
+    <section id="menuScreen" class="screen active">
+      <div class="menu-container">
+        <div class="logo-area">
+          <div class="logo-icon">
+            <span class="logo-rock">🪨</span>
+            <span class="logo-paper">📄</span>
+            <span class="logo-scissors">✂️</span>
+          </div>
+          <h1 class="game-title">Rock Paper<br /><span class="title-accent">Scissors</span></h1>
+          <p class="game-subtitle">Ultimate Duel</p>
+        </div>
+        <div class="menu-buttons">
+          <button id="btnVsComputer" class="btn btn-primary btn-glow" data-mode="computer">
+            <span class="btn-icon">🤖</span>
+            <span class="btn-text">
+              <strong>VS Computer</strong>
+              <small>Challenge the AI</small>
+            </span>
+          </button>
+          <button id="btnVsPlayer" class="btn btn-secondary btn-glow" data-mode="player">
+            <span class="btn-icon">👥</span>
+            <span class="btn-text">
+              <strong>2 Players</strong>
+              <small>Local multiplayer</small>
+            </span>
+          </button>
+          <button id="btnSettings" class="btn btn-ghost">
+            <span class="btn-icon">⚙️</span>
+            <span class="btn-text">
+              <strong>Settings</strong>
+              <small>Rounds, difficulty & more</small>
+            </span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SETTINGS SCREEN ===== -->
+    <section id="settingsScreen" class="screen">
+      <div class="settings-container glass-panel">
+        <button id="settingsBack" class="back-btn">← Back</button>
+        <h2 class="section-title">Settings</h2>
+
+        <div class="setting-group">
+          <label class="setting-label">Rounds to Win</label>
+          <div class="setting-options" id="roundOptions">
+            <button class="chip active" data-rounds="3">Best of 3</button>
+            <button class="chip" data-rounds="5">Best of 5</button>
+            <button class="chip" data-rounds="7">Best of 7</button>
+            <button class="chip" data-rounds="0">Unlimited</button>
+          </div>
+        </div>
+
+        <div class="setting-group" id="difficultyGroup">
+          <label class="setting-label">AI Difficulty</label>
+          <div class="setting-options" id="difficultyOptions">
+            <button class="chip" data-difficulty="easy">Easy</button>
+            <button class="chip active" data-difficulty="medium">Medium</button>
+            <button class="chip" data-difficulty="hard">Hard</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label">Player Names</label>
+          <div class="name-inputs">
+            <input id="p1NameInput" type="text" class="text-input" placeholder="Player 1" maxlength="12" />
+            <input id="p2NameInput" type="text" class="text-input" placeholder="Player 2 / CPU" maxlength="12" />
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label">Appearance</label>
+          <div class="setting-options">
+            <button id="themeSettingDark" class="chip active" data-set-theme="dark">🌙 Dark</button>
+            <button id="themeSettingLight" class="chip" data-set-theme="light">☀️ Light</button>
+          </div>
+        </div>
+
+        <button id="settingsSave" class="btn btn-primary btn-full">Save & Return</button>
+      </div>
+    </section>
+
+    <!-- ===== GAME SCREEN ===== -->
+    <section id="gameScreen" class="screen">
+      <div class="game-top-bar">
+        <button id="gameBack" class="back-btn">← Menu</button>
+        <div class="round-badge" id="roundBadge">Round 1</div>
+        <div class="match-info" id="matchInfo">Best of 3</div>
+      </div>
+
+      <!-- Scoreboard -->
+      <div class="scoreboard">
+        <div class="score-card player1-card" id="p1Card">
+          <span class="score-name" id="p1Name">Player 1</span>
+          <span class="score-value" id="p1Score">0</span>
+          <span class="score-streak" id="p1Streak"></span>
+        </div>
+        <div class="score-divider">
+          <span class="vs-text">VS</span>
+        </div>
+        <div class="score-card player2-card" id="p2Card">
+          <span class="score-name" id="p2Name">Computer</span>
+          <span class="score-value" id="p2Score">0</span>
+          <span class="score-streak" id="p2Streak"></span>
+        </div>
+      </div>
+
+      <!-- Battle arena -->
+      <div class="arena">
+        <div class="arena-side left" id="arenaLeft">
+          <div class="choice-display" id="p1Choice">
+            <span class="choice-emoji">❓</span>
+          </div>
+          <p class="choice-label" id="p1ChoiceLabel">Waiting…</p>
+        </div>
+        <div class="arena-clash" id="arenaClash">
+          <span class="clash-text">⚡</span>
+        </div>
+        <div class="arena-side right" id="arenaRight">
+          <div class="choice-display" id="p2Choice">
+            <span class="choice-emoji">❓</span>
+          </div>
+          <p class="choice-label" id="p2ChoiceLabel">Waiting…</p>
+        </div>
+      </div>
+
+      <!-- Result banner -->
+      <div class="result-banner hidden" id="resultBanner">
+        <p class="result-text" id="resultText"></p>
+      </div>
+
+      <!-- Weapon selection -->
+      <div class="weapon-bar" id="weaponBar">
+        <p class="weapon-prompt" id="weaponPrompt">Choose your weapon!</p>
+        <div class="weapons" id="weaponButtons">
+          <button class="weapon-btn" data-weapon="rock" id="btnRock">
+            <span class="weapon-emoji">🪨</span>
+            <span class="weapon-name">Rock</span>
+          </button>
+          <button class="weapon-btn" data-weapon="paper" id="btnPaper">
+            <span class="weapon-emoji">📄</span>
+            <span class="weapon-name">Paper</span>
+          </button>
+          <button class="weapon-btn" data-weapon="scissors" id="btnScissors">
+            <span class="weapon-emoji">✂️</span>
+            <span class="weapon-name">Scissors</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Next round / play again -->
+      <div class="action-bar hidden" id="actionBar">
+        <button class="btn btn-primary btn-glow" id="btnNextRound">Next Round →</button>
+      </div>
+
+      <!-- Round history -->
+      <div class="history-panel" id="historyPanel">
+        <h3 class="history-title">Round History</h3>
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </section>
+
+    <!-- ===== GAME OVER SCREEN ===== -->
+    <section id="gameOverScreen" class="screen">
+      <div class="gameover-container">
+        <div class="trophy-area" id="trophyArea">🏆</div>
+        <h2 class="gameover-title" id="gameoverTitle">Victory!</h2>
+        <p class="gameover-subtitle" id="gameoverSubtitle">Player 1 wins the match!</p>
+        <div class="final-stats glass-panel" id="finalStats">
+          <div class="stat-item">
+            <span class="stat-label">Final Score</span>
+            <span class="stat-value" id="finalScore">0 – 0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Total Rounds</span>
+            <span class="stat-value" id="totalRounds">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Longest Streak</span>
+            <span class="stat-value" id="longestStreak">0</span>
+          </div>
+        </div>
+        <div class="gameover-buttons">
+          <button class="btn btn-primary btn-glow" id="btnRematch">🔄 Rematch</button>
+          <button class="btn btn-ghost" id="btnBackMenu">🏠 Main Menu</button>
+        </div>
+      </div>
+      <canvas id="confettiCanvas"></canvas>
+    </section>
+
+    <!-- ===== TWO PLAYER PICK SCREEN (hidden turn) ===== -->
+    <div class="modal-overlay hidden" id="twoPlayerModal">
+      <div class="modal glass-panel">
+        <h3 class="modal-title" id="modalTurnTitle">Player 1's Turn</h3>
+        <p class="modal-desc">Pick your weapon — the screen will hide your choice!</p>
+        <div class="weapons modal-weapons">
+          <button class="weapon-btn modal-weapon" data-weapon="rock">
+            <span class="weapon-emoji">🪨</span>
+            <span class="weapon-name">Rock</span>
+          </button>
+          <button class="weapon-btn modal-weapon" data-weapon="paper">
+            <span class="weapon-emoji">📄</span>
+            <span class="weapon-name">Paper</span>
+          </button>
+          <button class="weapon-btn modal-weapon" data-weapon="scissors">
+            <span class="weapon-emoji">✂️</span>
+            <span class="weapon-name">Scissors</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pass device overlay -->
+    <div class="modal-overlay hidden" id="passDeviceModal">
+      <div class="modal glass-panel">
+        <h3 class="modal-title" id="passDeviceTitle">Pass the device to Player 2</h3>
+        <p class="modal-desc">Don't peek! 👀</p>
+        <button class="btn btn-primary" id="btnReady">I'm Ready!</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
